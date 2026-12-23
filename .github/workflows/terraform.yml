@@ -1,4 +1,3 @@
-
 name: MR ZIKOO APK Builder
 
 on:
@@ -26,21 +25,16 @@ jobs:
         with:
           channel: stable
 
-      - name: Check Flutter project
-        run: |
-          if [ ! -f pubspec.yaml ]; then
-            echo "Flutter project is missing"
-            exit 1
-          fi
-
       - name: Install dependencies
+        working-directory: ziko_app
         run: flutter pub get
 
       - name: Build APK
+        working-directory: ziko_app
         run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MR-ZIKOO-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: ZIKO-LIVE-APK
+          path: ziko_app/build/app/outputs/flutter-apk/app-release.apk
