@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 void main() => runApp(const ZikoLiveApp());
@@ -32,6 +33,28 @@ class ZikoLiveApp extends StatelessWidget {
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
+  Widget loginButton(IconData icon, String label, BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: OutlinedButton.icon(
+          onPressed: () {},
+          icon: Icon(icon, color: zikoGold),
+          label: Text(label),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Colors.white,
+            side: BorderSide(color: zikoGold.withOpacity(0.5)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -52,7 +75,7 @@ class LoginPage extends StatelessWidget {
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
-                    const Icon(Icons.mic, size: 82, color: zikoGold),
+                    const Icon(Icons.mic, size: 85, color: zikoGold),
                     const SizedBox(height: 12),
                     const Text(
                       'ZIKO LIVE',
@@ -70,52 +93,44 @@ class LoginPage extends StatelessWidget {
                     const SizedBox(height: 42),
                     const Text(
                       'مرحباً بك في عالم ZIKO LIVE',
-                      style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 24),
-                    _loginOption(Icons.g_mobiledata, 'المتابعة باستخدام Google'),
-                    _loginOption(Icons.facebook, 'المتابعة باستخدام Facebook'),
-                    _loginOption(Icons.phone_android, 'الدخول برقم الهاتف'),
-                    _loginOption(Icons.close, 'المتابعة باستخدام X'),
-                    const SizedBox(height: 18),
+                    loginButton(Icons.g_mobiledata,
+                        'المتابعة باستخدام Google', context),
+                    loginButton(Icons.facebook,
+                        'المتابعة باستخدام Facebook', context),
+                    loginButton(Icons.phone_android,
+                        'الدخول برقم الهاتف', context),
+                    loginButton(Icons.close,
+                        'المتابعة باستخدام X', context),
+                    const SizedBox(height: 15),
                     TextButton(
                       onPressed: () => Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(builder: (_) => const MainPage()),
+                        MaterialPageRoute(
+                          builder: (_) => const MainPage(),
+                        ),
                       ),
                       child: const Text(
-                        'دخول تجريبي إلى الواجهات',
-                        style: TextStyle(color: zikoGold, fontSize: 16),
+                        'دخول تجريبي إلى التطبيق',
+                        style: TextStyle(
+                          color: zikoGold,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 18),
-                    const Text('العربية  •  English',
-                        style: TextStyle(color: Colors.white54)),
+                    const SizedBox(height: 15),
+                    const Text(
+                      'العربية  •  English',
+                      style: TextStyle(color: Colors.white54),
+                    ),
                   ],
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _loginOption(IconData icon, String label) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 11),
-      child: SizedBox(
-        width: double.infinity,
-        height: 52,
-        child: OutlinedButton.icon(
-          onPressed: () {},
-          icon: Icon(icon, color: zikoGold),
-          label: Text(label),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: Colors.white,
-            side: BorderSide(color: zikoGold.withOpacity(0.5)),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
             ),
           ),
         ),
@@ -148,7 +163,10 @@ class _MainPageState extends State<MainPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         body: SafeArea(
-          child: IndexedStack(index: selectedIndex, children: pages),
+          child: IndexedStack(
+            index: selectedIndex,
+            children: pages,
+          ),
         ),
         bottomNavigationBar: NavigationBar(
           backgroundColor: zikoCard,
@@ -158,14 +176,26 @@ class _MainPageState extends State<MainPage> {
             setState(() => selectedIndex = index);
           },
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home), label: 'الرئيسية'),
-            NavigationDestination(icon: Icon(Icons.explore), label: 'استكشاف'),
-            NavigationDestination(icon: Icon(Icons.chat), label: 'الرسائل'),
+            NavigationDestination(
+              icon: Icon(Icons.home),
+              label: 'الرئيسية',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.explore),
+              label: 'استكشاف',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.chat),
+              label: 'الرسائل',
+            ),
             NavigationDestination(
               icon: Icon(Icons.account_balance_wallet),
               label: 'المحفظة',
             ),
-            NavigationDestination(icon: Icon(Icons.person), label: 'حسابي'),
+            NavigationDestination(
+              icon: Icon(Icons.person),
+              label: 'حسابي',
+            ),
           ],
         ),
       ),
@@ -191,11 +221,18 @@ Widget pageHeader(String title, {String? subtitle}) {
                 ),
               ),
               if (subtitle != null)
-                Text(subtitle, style: const TextStyle(color: Colors.white54)),
+                Text(
+                  subtitle,
+                  style: const TextStyle(color: Colors.white54),
+                ),
             ],
           ),
         ),
-        const Icon(Icons.notifications_none, color: zikoGold, size: 28),
+        const Icon(
+          Icons.notifications_none,
+          color: zikoGold,
+          size: 28,
+        ),
       ],
     ),
   );
@@ -221,29 +258,17 @@ Widget glassCard({required Widget child, EdgeInsets? padding}) {
     decoration: BoxDecoration(
       color: zikoCard,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: zikoGold.withOpacity(0.25)),
+      border: Border.all(
+        color: zikoGold.withOpacity(0.25),
+      ),
       boxShadow: [
-        BoxShadow(color: zikoPurple.withOpacity(0.15), blurRadius: 15),
+        BoxShadow(
+          color: zikoPurple.withOpacity(0.15),
+          blurRadius: 15,
+        ),
       ],
     ),
     child: child,
-  );
-}
-
-Widget goldButton(String label, VoidCallback onPressed) {
-  return SizedBox(
-    height: 46,
-    child: ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: zikoGold,
-        foregroundColor: zikoBg,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
-      ),
-      child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-    ),
   );
 }
 
@@ -254,9 +279,39 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       children: [
-        pageHeader('ZIKO LIVE', subtitle: 'عالمك.. صوتك.. أصدقاؤك'),
+        pageHeader(
+          'ZIKO LIVE',
+          subtitle: 'عالمك.. صوتك.. أصدقاؤك',
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: const LinearGradient(
+                colors: [zikoPurple, Color(0xFF281637)],
+              ),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'أهلاً بك في ZIKO LIVE 👑',
+                  style: TextStyle(
+                    color: zikoGold,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text('اجتمع مع أصدقائك واصنع لحظات مميزة'),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
           child: TextField(
             decoration: InputDecoration(
               hintText: 'ابحث عن غرفة أو مستخدم...',
@@ -275,18 +330,23 @@ class HomePage extends StatelessWidget {
           height: 48,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            children: ['الكل', 'شائعة', 'جديدة', 'الأصدقاء', 'موسيقى', 'دردشة']
-                .map(
-                  (item) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: Chip(
-                      label: Text(item),
-                      backgroundColor: zikoCard,
-                      side: const BorderSide(color: zikoGold),
-                    ),
-                  ),
-                )
-                .toList(),
+            children: [
+              'الكل',
+              'شائعة',
+              'جديدة',
+              'الأصدقاء',
+              'موسيقى',
+              'دردشة',
+            ].map((item) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: Chip(
+                  label: Text(item),
+                  backgroundColor: zikoCard,
+                  side: const BorderSide(color: zikoGold),
+                ),
+              );
+            }).toList(),
           ),
         ),
         roomCard(context, 'مجلس الملوك 👑', 'ZIKO OWNER', '24'),
@@ -332,13 +392,18 @@ Widget roomCard(
   String count,
 ) {
   return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+    padding: const EdgeInsets.symmetric(
+      horizontal: 15,
+      vertical: 7,
+    ),
     child: InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => RoomPage(roomName: name)),
+          MaterialPageRoute(
+            builder: (_) => RoomPage(roomName: name),
+          ),
         );
       },
       child: glassCard(
@@ -353,7 +418,11 @@ Widget roomCard(
                   colors: [zikoPurple, Color(0xFF382044)],
                 ),
               ),
-              child: const Icon(Icons.graphic_eq, color: zikoGold, size: 38),
+              child: const Icon(
+                Icons.graphic_eq,
+                color: zikoGold,
+                size: 38,
+              ),
             ),
             const SizedBox(width: 13),
             Expanded(
@@ -373,7 +442,10 @@ Widget roomCard(
                   ),
                   const Text(
                     'Room ID: 100245',
-                    style: TextStyle(color: zikoGold, fontSize: 11),
+                    style: TextStyle(
+                      color: zikoGold,
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
@@ -384,7 +456,10 @@ Widget roomCard(
                 Text(count),
                 const Text(
                   'مباشر',
-                  style: TextStyle(color: Colors.greenAccent, fontSize: 11),
+                  style: TextStyle(
+                    color: Colors.greenAccent,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
@@ -402,22 +477,30 @@ class DiscoverPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       children: [
-        pageHeader('الاستكشاف', subtitle: 'اكتشف أشخاصاً ومحتوى جديداً'),
+        pageHeader(
+          'الاستكشاف',
+          subtitle: 'اكتشف أشخاصاً ومحتوى جديداً',
+        ),
         sectionTitle('التصنيفات'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: ['صور', 'منشورات', 'مواهب', 'أصدقاء', 'عائلات', 'غرف']
-                .map(
-                  (item) => Chip(
-                    label: Text(item),
-                    backgroundColor: zikoCard,
-                    side: const BorderSide(color: zikoGold),
-                  ),
-                )
-                .toList(),
+            children: [
+              'صور',
+              'منشورات',
+              'مواهب',
+              'أصدقاء',
+              'عائلات',
+              'غرف',
+            ].map((item) {
+              return Chip(
+                label: Text(item),
+                backgroundColor: zikoCard,
+                side: const BorderSide(color: zikoGold),
+              );
+            }).toList(),
           ),
         ),
         sectionTitle('أحدث المنشورات'),
@@ -431,7 +514,10 @@ class DiscoverPage extends StatelessWidget {
 
 Widget postCard(String user, String content) {
   return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+    padding: const EdgeInsets.symmetric(
+      horizontal: 15,
+      vertical: 7,
+    ),
     child: glassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -443,7 +529,10 @@ Widget postCard(String user, String content) {
                 child: Icon(Icons.person, color: zikoGold),
               ),
               const SizedBox(width: 10),
-              Text(user, style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                user,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               const Spacer(),
               const Icon(Icons.more_horiz, color: zikoGold),
             ],
@@ -470,6 +559,7 @@ Widget postCard(String user, String content) {
 
 class RoomPage extends StatefulWidget {
   final String roomName;
+
   const RoomPage({super.key, required this.roomName});
 
   @override
@@ -482,166 +572,106 @@ class _RoomPageState extends State<RoomPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.roomName),
-        backgroundColor: zikoCard,
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.more_vert, color: zikoGold),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            color: const Color(0xFF291738),
-            child: const Column(
-              children: [
-                Icon(Icons.diamond, color: zikoGold, size: 35),
-                Text(
-                  'أهلاً بكم في غرفة ZIKO LIVE',
-                  style: TextStyle(color: zikoGold, fontSize: 18),
-                ),
-                Text(
-                  'Room ID: 100245',
-                  style: TextStyle(color: Colors.white54),
-                ),
-              ],
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.roomName),
+          backgroundColor: zikoCard,
+          actions: [
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(Icons.more_vert, color: zikoGold),
             ),
-          ),
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: 12,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 10,
-                childAspectRatio: 0.8,
-              ),
-              itemBuilder: (context, index) {
-                return Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: index == 0 ? zikoGold : zikoPurple,
-                          width: 2,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: index == 0
-                                ? zikoGold.withOpacity(0.3)
-                                : zikoPurple.withOpacity(0.2),
-                            blurRadius: 12,
-                          ),
-                        ],
-                      ),
-                      child: CircleAvatar(
-                        radius: 28,
-                        backgroundColor: zikoCard,
-                        child: Icon(
-                          index == 0 ? Icons.person : Icons.add,
-                          color: zikoGold,
-                        ),
-                      ),
+          ],
+        ),
+        body: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              color: const Color(0xFF291738),
+              child: const Column(
+                children: [
+                  Icon(Icons.diamond, color: zikoGold, size: 35),
+                  Text(
+                    'أهلاً بكم في غرفة ZIKO LIVE',
+                    style: TextStyle(
+                      color: zikoGold,
+                      fontSize: 18,
                     ),
-                    const SizedBox(height: 5),
-                    Text(
-                      index == 0 ? 'صاحب الغرفة' : 'مقعد ${index + 1}',
-                      style: const TextStyle(fontSize: 10),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: ['الكل', 'الدردشة', 'الهدايا'].map((item) {
-              return TextButton(
-                onPressed: () => setState(() => roomTab = item),
-                child: Text(
-                  item,
-                  style: TextStyle(
-                    color: roomTab == item ? zikoGold : Colors.white70,
                   ),
-                ),
-              );
-            }).toList(),
-          ),
-          Container(
-            height: 95,
-            padding: const EdgeInsets.all(12),
-            color: zikoCard,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                roomAction(
-                  Icons.mic,
-                  muted ? 'فتح المايك' : 'كتم',
-                  () => setState(() => muted = !muted),
-                ),
-                roomAction(
-                  Icons.card_giftcard,
-                  'الهدايا',
-                  () => showGiftPanel(context),
-                ),
-                roomAction(Icons.people, 'الأعضاء', () {}),
-                roomAction(Icons.settings, 'الإعدادات', () {}),
-              ],
+                  Text(
+                    'Room ID: 100245',
+                    style: TextStyle(color: Colors.white54),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-Widget roomAction(IconData icon, String label, VoidCallback onTap) {
-  return InkWell(
-    onTap: onTap,
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, color: zikoGold, size: 26),
-        const SizedBox(height: 5),
-        Text(label, style: const TextStyle(fontSize: 11)),
-      ],
-    ),
-  );
-}
-
-void showGiftPanel(BuildContext context) {
-  int quantity = 1;
-  String receiver = 'الكل';
-
-  showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: zikoCard,
-    builder: (sheetContext) {
-      return StatefulBuilder(
-        builder: (context, setModalState) {
-          return Padding(
-            padding: const EdgeInsets.all(18),
-            child: SafeArea(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'متجر الهدايا',
-                      style: TextStyle(
-                        color: zikoGold,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.all(12),
+                itemCount: 12,
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 0.8,
+                ),
+                itemBuilder: (context, index) {
+                  return Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: index == 0 ? zikoGold : zikoPurple,
+                            width: 2,
+                          ),
+                        ),
+                        child: CircleAvatar(
+                          radius: 28,
+                          backgroundColor: zikoCard,
+                          child: Icon(
+                            index == 0 ? Icons.person : Icons.add,
+                            color: zikoGold,
+                          ),
+                        ),
                       ),
+                      const SizedBox(height: 5),
+                      Text(
+                        index == 0 ? 'صاحب الغرفة' : 'مقعد ${index + 1}',
+                        style: const TextStyle(fontSize: 10),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: ['الكل', 'الدردشة', 'الهدايا'].map((item) {
+                return TextButton(
+                  onPressed: () => setState(() => roomTab = item),
+                  child: Text(
+                    item,
+                    style: TextStyle(
+                      color: roomTab == item ? zikoGold : Colors.white70,
                     ),
-                    const SizedBox(height: 1
+                  ),
+                );
+              }).toList(),
+            ),
+            Container(
+              height: 90,
+              padding: const EdgeInsets.all(10),
+              color: zikoCard,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  roomAction(
+                    Icons.mic,
+                    muted ? 'فتح المايك' : 'كتم',
+                    () => setState(() => muted = !mut
