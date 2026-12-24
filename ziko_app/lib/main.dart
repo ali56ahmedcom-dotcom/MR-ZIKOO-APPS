@@ -1,14 +1,15 @@
 
 import 'package:flutter/material.dart';
 
-const purple = Color(0xFF8B5CF6);
-const gold = Color(0xFFFFD56A);
-const dark = Color(0xFF100B1D);
-const panel = Color(0xFF21162D);
-
 void main() {
   runApp(const ZikoLiveApp());
 }
+
+const Color purple = Color(0xFF8B5CF6);
+const Color gold = Color(0xFFFFD56A);
+const Color dark = Color(0xFF100B1D);
+const Color panel = Color(0xFF21162D);
+const Color panel2 = Color(0xFF302044);
 
 class ZikoLiveApp extends StatelessWidget {
   const ZikoLiveApp({super.key});
@@ -19,20 +20,18 @@ class ZikoLiveApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'ZIKO LIVE',
       theme: ThemeData(
-        useMaterial3: true,
         brightness: Brightness.dark,
         scaffoldBackgroundColor: dark,
         colorScheme: ColorScheme.fromSeed(
           seedColor: purple,
           brightness: Brightness.dark,
         ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: dark,
-          foregroundColor: Colors.white,
-          centerTitle: true,
-        ),
+        useMaterial3: true,
       ),
-      home: const MainShell(),
+      home: const Directionality(
+        textDirection: TextDirection.rtl,
+        child: MainShell(),
+      ),
     );
   }
 }
@@ -45,623 +44,295 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int tab = 0;
+  int selectedIndex = 0;
   int coins = 60000;
-  String userName = 'ZIKO';
-  String bio = 'أهلاً بيكم في ZIKO LIVE';
-  final Map<String, List<String>> chats = {
-    'أحمد': ['أهلاً بيك في ZIKO LIVE 👋'],
-    'سارة': ['نورت التطبيق 💜'],
-    'محمد': ['إزيك؟'],
-  };
 
-  void toast(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
-  }
-
-  void openRoom(String roomName) {
+  void openFeature(String title, IconData icon) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => RoomPage(
-          roomName: roomName,
-          onGift: (cost) {
-            if (coins < cost) {
-              toast('رصيدك التجريبي غير كافٍ');
-              return;
-            }
-            setState(() => coins -= cost);
-            toast('تم إرسال الهدية تجريبياً 🎁');
-          },
-        ),
+        builder: (_) => FeaturePage(title: title, icon: icon),
       ),
-    );
-  }
-
-  void openFeature(String name) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => FeaturePage(title: name)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomePage(
-        coins: coins,
-        onRoom: openRoom,
-        onFeature: openFeature,
-        onNotifications: () => openFeature('الإشعارات'),
-      ),
-      DiscoverPage(onRoom: openRoom, onFeature: openFeature),
-      MessagesPage(chats: chats),
-      WalletPage(coins: coins, onRecharge: () {
-        setState(() => coins += 10000);
-        toast('تمت إضافة 10,000 عملة تجريبية');
-      }),
-      ProfilePage(
-        name: userName,
-        bio: bio,
-        coins: coins,
-        onEdit: (name, description) {
-          setState(() {
-            userName = name;
-            bio = description;
-          });
-        },
-        onFeature: openFeature,
-      ),
+      HomePage(onFeature: openFeature),
+      DiscoverPage(onFeature: openFeature),
+      const MessagesPage(),
+      WalletPage(coins: coins),
+      const ProfilePage(),
     ];
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        body: SafeArea(child: pages[tab]),
-        bottomNavigationBar: NavigationBar(
-          backgroundColor: panel,
-          indicatorColor: purple.withOpacity(.25),
-          selectedIndex: tab,
-          onDestinationSelected: (value) => setState(() => tab = value),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'الرئيسية',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.explore_outlined),
-              selectedIcon: Icon(Icons.explore),
-              label: 'اكتشف',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.chat_bubble_outline),
-              selectedIcon: Icon(Icons.chat),
-              label: 'الرسائل',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.account_balance_wallet_outlined),
-              selectedIcon: Icon(Icons.account_balance_wallet),
-              label: 'المحفظة',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'حسابي',
-            ),
-          ],
-        ),
+    return Scaffold(
+      body: IndexedStack(
+        index: selectedIndex,
+        children: pages,
+      ),
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: panel,
+        indicatorColor: purple.withOpacity(0.3),
+        selectedIndex: selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => selectedIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home, color: gold),
+            label: 'الرئيسية',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.explore_outlined),
+            label: 'اكتشف',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.chat_bubble_outline),
+            label: 'الرسائل',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.account_balance_wallet_outlined),
+            label: 'المحفظة',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'حسابي',
+          ),
+        ],
       ),
     );
   }
 }
 
 class HomePage extends StatelessWidget {
-  final int coins;
-  final Function(String) onRoom;
-  final Function(String) onFeature;
-  final VoidCallback onNotifications;
+  final void Function(String, IconData) onFeature;
 
-  const HomePage({
-    super.key,
-    required this.coins,
-    required this.onRoom,
-    required this.onFeature,
-    required this.onNotifications,
-  });
+  const HomePage({super.key, required this.onFeature});
+
+  static const List<Map<String, dynamic>> rooms = [
+    {
+      'name': 'غرفة الملوك 👑',
+      'owner': 'ZIKO',
+      'members': '28/30',
+      'icon': Icons.workspace_premium,
+    },
+    {
+      'name': 'سهرانين مع بعض',
+      'owner': 'VIP',
+      'members': '16/20',
+      'icon': Icons.music_note,
+    },
+    {
+      'name': 'أصدقاء ZIKO',
+      'owner': 'ADMIN',
+      'members': '12/15',
+      'icon': Icons.people,
+    },
+    {
+      'name': 'عالم النجوم ⭐',
+      'owner': 'SUPER',
+      'members': '9/10',
+      'icon': Icons.star,
+    },
+  ];
+
+  static const List<Map<String, dynamic>> features = [
+    {'title': 'الهدايا وPK', 'icon': Icons.card_giftcard},
+    {'title': 'العائلات', 'icon': Icons.groups},
+    {'title': 'CP', 'icon': Icons.favorite},
+    {'title': 'المستويات والشهرة', 'icon': Icons.military_tech},
+    {'title': 'الوكالات والإدارة', 'icon': Icons.admin_panel_settings},
+    {'title': 'الألعاب والمهام', 'icon': Icons.sports_esports},
+    {'title': 'اللحظات', 'icon': Icons.camera_alt},
+    {'title': 'استوديو المواهب', 'icon': Icons.mic_external_on},
+    {'title': 'صندوق الحظ والفعاليات', 'icon': Icons.redeem},
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final features = [
-      'العائلات',
-      'نظام CP',
-      'المستويات والشهرة',
-      'الوكالات والإدارة',
-      'الألعاب والمهام',
-      'اللحظات',
-      'استوديو المواهب',
-      'صندوق الحظ',
-      'الفعاليات',
-    ];
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.diamond, color: gold, size: 32),
+              const SizedBox(width: 8),
+              const Text(
                 'ZIKO LIVE',
                 style: TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
                   color: gold,
-                ),
-              ),
-            ),
-            IconButton(
-              onPressed: onNotifications,
-              icon: const Icon(Icons.notifications_none, color: gold),
-            ),
-            const Icon(Icons.monetization_on, color: gold),
-            const SizedBox(width: 5),
-            Text('$coins'),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [purple, Color(0xFF39205D), panel],
-            ),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('عالمك الصوتي يبدأ هنا',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-              SizedBox(height: 8),
-              Text('غرف • أصدقاء • ألعاب • هدايا'),
-            ],
-          ),
-        ),
-        const SizedBox(height: 22),
-        const SectionTitle('الغرف الصوتية'),
-        RoomCard(
-          title: 'غرفة الملوك 👑',
-          subtitle: 'غرفة عامة • 28/30',
-          onTap: () => onRoom('غرفة الملوك 👑'),
-        ),
-        RoomCard(
-          title: 'سهرانين مع بعض',
-          subtitle: 'غرفة عامة • 16/20',
-          onTap: () => onRoom('سهرانين مع بعض'),
-        ),
-        RoomCard(
-          title: 'أصدقاء ZIKO',
-          subtitle: 'غرفة الأصدقاء • 12/15',
-          onTap: () => onRoom('أصدقاء ZIKO'),
-        ),
-        const SizedBox(height: 22),
-        const SectionTitle('عالم ZIKO LIVE'),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: features.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            childAspectRatio: 1.08,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-          ),
-          itemBuilder: (context, index) {
-            final icons = [
-              Icons.groups,
-              Icons.favorite,
-              Icons.military_tech,
-              Icons.business,
-              Icons.sports_esports,
-              Icons.camera_alt,
-              Icons.mic,
-              Icons.card_giftcard,
-              Icons.event,
-            ];
-            return FeatureTile(
-              title: features[index],
-              icon: icons[index],
-              onTap: () => onFeature(features[index]),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class DiscoverPage extends StatelessWidget {
-  final Function(String) onRoom;
-  final Function(String) onFeature;
-
-  const DiscoverPage({
-    super.key,
-    required this.onRoom,
-    required this.onFeature,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const PageHeading(title: 'اكتشف'),
-        const SizedBox(height: 15),
-        const TextField(
-          decoration: InputDecoration(
-            hintText: 'ابحث عن غرف أو أصدقاء',
-            prefixIcon: Icon(Icons.search),
-            filled: true,
-            fillColor: panel,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(15)),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
-        const SizedBox(height: 18),
-        RoomCard(
-          title: 'غرفة النجوم ⭐',
-          subtitle: 'غرفة عامة • متاحة الآن',
-          onTap: () => onRoom('غرفة النجوم ⭐'),
-        ),
-        RoomCard(
-          title: 'وكالة الأبطال',
-          subtitle: 'غرفة وكالة • متاحة الآن',
-          onTap: () => onRoom('وكالة الأبطال'),
-        ),
-        FeatureTile(
-          title: 'استوديو المواهب',
-          icon: Icons.mic,
-          onTap: () => onFeature('استوديو المواهب'),
-        ),
-      ],
-    );
-  }
-}
-
-class MessagesPage extends StatelessWidget {
-  final Map<String, List<String>> chats;
-
-  const MessagesPage({super.key, required this.chats});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const PageHeading(title: 'الرسائل الخاصة'),
-        const SizedBox(height: 15),
-        ...chats.keys.map((name) => Card(
-              color: panel,
-              child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: purple,
-                  child: Icon(Icons.person, color: Colors.white),
-                ),
-                title: Text(name),
-                subtitle: Text(
-                  chats[name]!.isEmpty ? 'ابدأ المحادثة' : chats[name]!.last,
-                  maxLines: 1,
-                ),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ChatPage(friendName: name),
-                    ),
-                  );
-                },
-              ),
-            )),
-        const SizedBox(height: 15),
-        FilledButton.icon(
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('قائمة الأصدقاء التجريبية')),
-            );
-          },
-          icon: const Icon(Icons.person_add),
-          label: const Text('إضافة صديق'),
-        ),
-      ],
-    );
-  }
-}
-
-class ChatPage extends StatefulWidget {
-  final String friendName;
-
-  const ChatPage({super.key, required this.friendName});
-
-  @override
-  State<ChatPage> createState() => _ChatPageState();
-}
-
-class _ChatPageState extends State<ChatPage> {
-  final controller = TextEditingController();
-  final messages = <String>['أهلاً بيك 👋'];
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  void send() {
-    final value = controller.text.trim();
-    if (value.isEmpty) return;
-    setState(() => messages.add(value));
-    controller.clear();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: Text(widget.friendName)),
-        body: Column(
-          children: [
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.all(15),
-                itemCount: messages.length,
-                itemBuilder: (context, index) => Align(
-                  alignment: Alignment.centerRight,
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(13),
-                    decoration: BoxDecoration(
-                      color: purple.withOpacity(.25),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Text(messages[index]),
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('إرفاق الصور قيد التطوير')),
-                    ),
-                    icon: const Icon(Icons.image),
-                  ),
-                  Expanded(
-                    child: TextField(
-                      controller: controller,
-                      decoration: const InputDecoration(
-                        hintText: 'اكتب رسالتك...',
-                        filled: true,
-                        fillColor: panel,
-                        border: OutlineInputBorder(),
-                      ),
-                      onSubmitted: (_) => send(),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: send,
-                    icon: const Icon(Icons.send, color: gold),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class WalletPage extends StatelessWidget {
-  final int coins;
-  final VoidCallback onRecharge;
-
-  const WalletPage({
-    super.key,
-    required this.coins,
-    required this.onRecharge,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        const PageHeading(title: 'المحفظة'),
-        const SizedBox(height: 20),
-        Container(
-          padding: const EdgeInsets.all(25),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [purple, panel]),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            children: [
-              const Icon(Icons.monetization_on, color: gold, size: 48),
-              const Text('رصيد العملات'),
-              Text(
-                '$coins',
-                style: const TextStyle(
-                  fontSize: 32,
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: gold,
                 ),
+              ),
+              const Spacer(),
+              IconButton(
+                onPressed: () => onFeature('الإشعارات', Icons.notifications),
+                icon: const Icon(Icons.notifications_none),
+              ),
+              IconButton(
+                onPressed: () => onFeature('البحث', Icons.search),
+                icon: const Icon(Icons.search),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 20),
-        FilledButton.icon(
-          onPressed: onRecharge,
-          icon: const Icon(Icons.add),
-          label: const Text('إضافة 10,000 عملة تجريبية'),
-        ),
-        const SizedBox(height: 12),
-        ListTile(
-          tileColor: panel,
-          leading: const Icon(Icons.history),
-          title: const Text('سجل العمليات'),
-          onTap: () => showInfo(context, 'سجل العمليات', 'لا توجد عمليات حقيقية بعد.'),
-        ),
-        ListTile(
-          tileColor: panel,
-          leading: const Icon(Icons.card_giftcard),
-          title: const Text('الهدايا'),
-          onTap: () => showInfo(context, 'الهدايا', 'متجر الهدايا قيد التجهيز.'),
-        ),
-      ],
-    );
-  }
-}
-
-class ProfilePage extends StatelessWidget {
-  final String name;
-  final String bio;
-  final int coins;
-  final Function(String, String) onEdit;
-  final Function(String) onFeature;
-
-  const ProfilePage({
-    super.key,
-    required this.name,
-    required this.bio,
-    required this.coins,
-    required this.onEdit,
-    required this.onFeature,
-  });
-
-  Future<void> edit(BuildContext context) async {
-    final nameController = TextEditingController(text: name);
-    final bioController = TextEditingController(text: bio);
-
-    await showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: panel,
-        title: const Text('تعديل الملف الشخصي'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(labelText: 'الاسم'),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF7137A8), Color(0xFF32164F)],
+              ),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: gold.withOpacity(0.5)),
             ),
-            TextField(
-              controller: bioController,
-              decoration: const InputDecoration(labelText: 'النبذة'),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'أهلاً بيك في ZIKO LIVE',
+                  style: TextStyle(
+                    color: gold,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text('مكانك المميز للأصدقاء والغرف الصوتية'),
+                SizedBox(height: 12),
+                Text('عيش اللحظة مع أصحابك ✨'),
+              ],
             ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
           ),
-          FilledButton(
-            onPressed: () {
-              onEdit(nameController.text.trim(), bioController.text.trim());
-              Navigator.pop(dialogContext);
+          const SizedBox(height: 22),
+          const SectionTitle(title: 'الغرف الصوتية'),
+          const SizedBox(height: 10),
+          ...rooms.map(
+            (room) => RoomCard(
+              name: room['name'] as String,
+              owner: room['owner'] as String,
+              members: room['members'] as String,
+              icon: room['icon'] as IconData,
+            ),
+          ),
+          const SizedBox(height: 20),
+          const SectionTitle(title: 'عالم ZIKO LIVE'),
+          const SizedBox(height: 10),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: features.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              childAspectRatio: 0.95,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+            ),
+            itemBuilder: (context, index) {
+              final item = features[index];
+              return FeatureTile(
+                title: item['title'] as String,
+                icon: item['icon'] as IconData,
+                onTap: () => onFeature(
+                  item['title'] as String,
+                  item['icon'] as IconData,
+                ),
+              );
             },
-            child: const Text('حفظ'),
           ),
         ],
       ),
     );
-    nameController.dispose();
-    bioController.dispose();
   }
+}
+
+class RoomCard extends StatelessWidget {
+  final String name;
+  final String owner;
+  final String members;
+  final IconData icon;
+
+  const RoomCard({
+    super.key,
+    required this.name,
+    required this.owner,
+    required this.members,
+    required this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        const PageHeading(title: 'حسابي'),
-        const SizedBox(height: 20),
-        Center(
-          child: Column(
-            children: [
-              const CircleAvatar(
-                radius: 48,
-                backgroundColor: purple,
-                child: Icon(Icons.person, size: 55),
-              ),
-              const SizedBox(height: 12),
-              Text(name, style: const TextStyle(fontSize: 23)),
-              const SizedBox(height: 5),
-              const Text('ID: 100036', style: TextStyle(color: gold)),
-              Text(bio, textAlign: TextAlign.center),
-            ],
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => RoomPage(roomName: name, owner: owner),
           ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 11),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: panel,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: purple.withOpacity(0.45)),
         ),
-        const SizedBox(height: 18),
-        FilledButton.icon(
-          onPressed: () => edit(context),
-          icon: const Icon(Icons.edit),
-          label: const Text('تعديل الملف الشخصي'),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 27,
+              backgroundColor: purple.withOpacity(0.25),
+              child: Icon(icon, color: gold, size: 27),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'المالك: $owner',
+                    style: const TextStyle(color: Colors.white60),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              children: [
+                const Icon(Icons.people, color: gold),
+                Text(members),
+              ],
+            ),
+            const SizedBox(width: 6),
+            const Icon(Icons.emoji_events, color: gold),
+          ],
         ),
-        const SizedBox(height: 15),
-        ProfileOption(
-          icon: Icons.military_tech,
-          title: 'مستوياتي وإنجازاتي',
-          onTap: () => onFeature('المستويات والشهرة'),
-        ),
-        ProfileOption(
-          icon: Icons.card_giftcard,
-          title: 'إطاراتي وهداياي',
-          onTap: () => onFeature('المتجر والإطارات'),
-        ),
-        ProfileOption(
-          icon: Icons.groups,
-          title: 'عائلتي',
-          onTap: () => onFeature('العائلات'),
-        ),
-        ProfileOption(
-          icon: Icons.favorite,
-          title: 'شريك CP',
-          onTap: () => onFeature('نظام CP'),
-        ),
-        ProfileOption(
-          icon: Icons.business,
-          title: 'الوكالات',
-          onTap: () => onFeature('الوكالات والإدارة'),
-        ),
-        ProfileOption(
-          icon: Icons.settings,
-          title: 'الإعدادات والخصوصية',
-          onTap: () => onFeature('الإعدادات والخصوصية'),
-        ),
-      ],
+      ),
     );
   }
 }
 
 class RoomPage extends StatefulWidget {
   final String roomName;
-  final Function(int) onGift;
+  final String owner;
 
   const RoomPage({
     super.key,
     required this.roomName,
-    required this.onGift,
+    required this.owner,
   });
 
   @override
@@ -670,37 +341,348 @@ class RoomPage extends StatefulWidget {
 
 class _RoomPageState extends State<RoomPage> {
   bool muted = true;
-  bool joined = false;
-  final Set<int> occupied = {0, 1, 2, 4};
+  bool soundOn = true;
+  bool roomMinimized = false;
 
-  void message(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text)),
-    );
-  }
-
-  void giftPanel() {
+  void showGifts() {
     showModalBottomSheet(
       context: context,
       backgroundColor: panel,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(18),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            const SizedBox(
-              width: double.infinity,
-              child: Text('اختر هدية',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+      builder: (context) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'اختر هديتك 🎁',
+                  style: TextStyle(
+                    color: gold,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    GiftItem(icon: Icons.favorite, title: 'قلب', price: '100'),
+                    GiftItem(icon: Icons.local_florist, title: 'وردة', price: '500'),
+                    GiftItem(icon: Icons.diamond, title: 'ماسة', price: '1000'),
+                    GiftItem(icon: Icons.workspace_premium, title: 'تاج', price: '5000'),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('إغلاق'),
+                ),
+              ],
             ),
-            ...[
-              ['وردة 🌹', 100],
-              ['قلب ❤️', 500],
-              ['تاج 👑', 1000],
-              ['سيارة 🚗', 5000],
-            ].map((gift) => SizedBox(
-                  width: 140,
-                  child: OutlinedButton(
-                    onPressed: () {
-     
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: panel,
+        title: Text(widget.roomName),
+        actions: [
+          IconButton(
+            onPressed: () => setState(() => roomMinimized = !roomMinimized),
+            icon: const Icon(Icons.picture_in_picture_alt, color: gold),
+          ),
+          IconButton(
+            onPressed: () => showInfo(context, 'كأس الغرفة', 'ترتيب وتحديات الغرفة'),
+            icon: const Icon(Icons.emoji_events, color: gold),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            color: panel,
+            child: Column(
+              children: [
+                const Icon(Icons.diamond, color: gold, size: 36),
+                const SizedBox(height: 8),
+                Text(
+                  widget.roomName,
+                  style: const TextStyle(
+                    color: gold,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text('المالك: ${widget.owner}'),
+                if (roomMinimized)
+                  const Text(
+                    'الغرفة في وضع التصغير التجريبي',
+                    style: TextStyle(color: gold),
+                  ),
+              ],
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: SectionTitle(title: 'مقاعد المتحدثين'),
+          ),
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: 20,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4,
+                childAspectRatio: 0.82,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 12,
+              ),
+              itemBuilder: (context, index) {
+                return Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 29,
+                      backgroundColor: index == 0
+                          ? gold.withOpacity(0.25)
+                          : purple.withOpacity(0.25),
+                      child: Icon(
+                        index == 0 ? Icons.person : Icons.mic_none,
+                        color: gold,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      index == 0 ? widget.owner : 'مقعد ${index + 1}',
+                      style: const TextStyle(fontSize: 11),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 5),
+            color: panel,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                RoomAction(
+                  icon: muted ? Icons.mic_off : Icons.mic,
+                  title: muted ? 'فتح المايك' : 'كتم',
+                  onTap: () => setState(() => muted = !muted),
+                ),
+                RoomAction(
+                  icon: soundOn ? Icons.volume_up : Icons.volume_off,
+                  title: 'الصوت',
+                  onTap: () => setState(() => soundOn = !soundOn),
+                ),
+                RoomAction(
+                  icon: Icons.card_giftcard,
+                  title: 'الهدايا',
+                  onTap: showGifts,
+                ),
+                RoomAction(
+                  icon: Icons.people,
+                  title: 'الأعضاء',
+                  onTap: () => showInfo(context, 'الأعضاء', 'قائمة أعضاء الغرفة التجريبية'),
+                ),
+                RoomAction(
+                  icon: Icons.settings,
+                  title: 'الإعدادات',
+                  onTap: () => showInfo(context, 'إعدادات الغرفة', 'إعدادات تجريبية للغرفة'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class RoomAction extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  const RoomAction({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: gold, size: 25),
+          const SizedBox(height: 5),
+          Text(title, style: const TextStyle(fontSize: 10)),
+        ],
+      ),
+    );
+  }
+}
+
+class GiftItem extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String price;
+
+  const GiftItem({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.price,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, color: gold, size: 30),
+        const SizedBox(height: 7),
+        Text(title),
+        Text(price, style: const TextStyle(color: gold)),
+      ],
+    );
+  }
+}
+
+class DiscoverPage extends StatelessWidget {
+  final void Function(String, IconData) onFeature;
+
+  const DiscoverPage({super.key, required this.onFeature});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const PageHeading(title: 'اكتشف', subtitle: 'اكتشف عالم ZIKO LIVE'),
+          const SizedBox(height: 18),
+          FeatureTile(
+            title: 'الغرف النشطة',
+            icon: Icons.meeting_room,
+            onTap: () => onFeature('الغرف النشطة', Icons.meeting_room),
+          ),
+          FeatureTile(
+            title: 'الأصدقاء الجدد',
+            icon: Icons.person_add,
+            onTap: () => onFeature('الأصدقاء الجدد', Icons.person_add),
+          ),
+          FeatureTile(
+            title: 'الترتيب اليومي',
+            icon: Icons.leaderboard,
+            onTap: () => onFeature('الترتيب اليومي', Icons.leaderboard),
+          ),
+          FeatureTile(
+            title: 'الفعاليات',
+            icon: Icons.event,
+            onTap: () => onFeature('الفعاليات', Icons.event),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class MessagesPage extends StatelessWidget {
+  const MessagesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const PageHeading(title: 'الرسائل', subtitle: 'محادثاتك وأصدقاؤك'),
+          const SizedBox(height: 15),
+          ListTile(
+            leading: const CircleAvatar(
+              backgroundColor: purple,
+              child: Icon(Icons.person, color: gold),
+            ),
+            title: const Text('فريق ZIKO LIVE'),
+            subtitle: const Text('أهلاً بيك في التطبيق'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ChatPage(name: 'فريق ZIKO LIVE'),
+                ),
+              );
+            },
+          ),
+          const Divider(),
+          ListTile(
+            leading: const CircleAvatar(
+              backgroundColor: panel2,
+              child: Icon(Icons.support_agent, color: gold),
+            ),
+            title: const Text('الدعم الفني'),
+            subtitle: const Text('مركز المساعدة'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ChatPage(name: 'الدعم الفني'),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ChatPage extends StatefulWidget {
+  final String name;
+
+  const ChatPage({super.key, required this.name});
+
+  @override
+  State<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends State<ChatPage> {
+  final TextEditingController controller = TextEditingController();
+  final List<String> messages = ['أهلاً بيك في ZIKO LIVE'];
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  void sendMessage() {
+    final value = controller.text.trim();
+    if (value.isEmpty) return;
+    setState(() {
+      messages.add(value);
+      controller.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.name), backgroundColor: panel),
+      body: Co
